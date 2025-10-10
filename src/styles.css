@@ -2,7 +2,10 @@
 @import 'tw-animate-css';
 
 @custom-variant dark (&:is(.dark *));
-
+html {
+  height: 100%;
+  
+}
 body {
   @apply m-0;
   font-family:
@@ -10,14 +13,56 @@ body {
     'Cantarell', 'Fira Sans', 'Droid Sans', 'Helvetica Neue', sans-serif;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
-
+#app{
+  flex-grow: 1;
+}
 code {
   font-family:
     source-code-pro, Menlo, Monaco, Consolas, 'Courier New', monospace;
 }
 .gradient {
-  background: linear-gradient(to top, #141416, #000022);
+  /* background: linear-gradient(to top, #141416, #000022); */
+  background: linear-gradient(296deg, hsla(230, 59%, 25%, 1) 0%, hsla(359, 73%, 39%, 1) 50%, hsla(32, 97%, 59%, 1) 100%);
+  /* background: linear-gradient(296deg, hsla(254, 68%, 9%, 1) 0%, hsla(269, 97%, 37%, 1) 33%, hsla(320, 77%, 55%, 1) 66%, hsla(316, 41%, 93%, 1) 100%); */
+  /* background-image: linear-gradient(
+    296deg,
+    rgba(1, 9, 41, 1) 0%,
+    rgba(11, 32, 115, 1) 18%,
+    rgba(124, 68, 189, 1) 31%,
+    rgba(180, 99, 212, 1) 44%,
+    rgba(230, 121, 232, 1) 58%,
+    rgba(164, 140, 250, 1) 70%,
+    rgba(143, 183, 250, 1) 79%,
+    rgba(118, 156, 245, 1) 89%,
+    rgba(72, 110, 247, 1) 100%
+  ); */
+  background-size: 400%;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+  animation: animate-bg 300s infinite alternate;
+}
+/* .mask-hover:hover{
+  mask-image: linear-gradient(to bottom, #fff, #ffffff95);
+  
+} */
+.bg-transition{
+  transition: background .5s ease;
+}
+.bg-blur {
+  background: #ffffff2e;
+  backdrop-filter: blur(30px);
+}
+@keyframes animate-bg {
+  0% {
+    background-position: left;
+  }
+  100% {
+    background-position: right;
+  }
 }
 .form-gradient {
   /* background: #c31432; 
@@ -36,7 +81,12 @@ code {
 /* .bg-img{
   background: url('https://cdn.photoroom.com/v2/image-cache?path=gs://background-7ef44.appspot.com/backgrounds_v3/red/40_-_red.jpg');
 } */
-
+.spinner{
+  border-radius: 50%;
+  border: 3px solid rgb(255, 255, 255);
+  border-top-color: rgb(31, 0, 39);
+  /* will-change: transform; */
+}
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -151,4 +201,41 @@ code {
   body {
     @apply bg-background text-foreground;
   }
+}
+
+.hover-item:hover .hover-pin{
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+/* HTML: <div class="loader"></div> */
+.loader {
+  width:30px;
+  aspect-ratio: 1;
+  background: #554236;
+  display: grid;
+  transform-origin: top right;
+  animation: l6-0 1s infinite linear;
+}
+.loader::before,
+.loader::after {
+  content: "";
+  grid-area: 1/1;
+  background: #f77825;
+  transform-origin: inherit;
+  animation: inherit;
+  animation-name: l6-1;
+}
+.loader::after {
+  background:#60B99A;
+  --s:180deg;
+}
+@keyframes l6-0 {
+  70%,
+  100% {transform: rotate(360deg)}
+}
+@keyframes l6-1 {
+  30% {transform: rotate(var(--s,90deg))}
+  70% {transform: rotate(0)}
 }
