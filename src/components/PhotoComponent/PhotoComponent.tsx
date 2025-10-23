@@ -7,12 +7,12 @@ import {
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuTrigger,
-} from './ui/context-menu'
-import { AddToModal } from './AddToModal'
-import type { Photo } from '@/types'
-import { useFavorite } from '@/utils/toggleFavorite'
-import { authStore } from '@/lib/userStore'
-// при фетчингу фоток відстежити чи вона належить до категорії улюблених +-
+} from '../ui/context-menu'
+import { AddToModal } from '../Modals/AddToModal'
+import type { Photo } from '@/types/types'
+import { useFavorite } from '@/hooks/useFavorite'
+import { useGalleryStore } from '@/lib/stores/galleryStore'
+
 function PhotoComponent({
   image,
   onOpenChange,
@@ -25,7 +25,7 @@ function PhotoComponent({
   shouldAnimate: boolean
 }) {
   const { isFavorite, toggleFavorites } = useFavorite(image)
-  const pickedCollection = authStore((state) => state.pickedCollection)
+  const pickedCollection = useGalleryStore((state) => state.pickedCollection)
   const [isOpen, setIsOpen] = useState(false)
 
   function handleOpenChange() {
@@ -45,14 +45,12 @@ function PhotoComponent({
             }
             animate={{ opacity: 1, y: 0 }}
             exit={shouldAnimate ? { opacity: 0, x: -300 } : undefined}
-            transition={shouldAnimate ? { duration: 0.6, delay: 0.08 * index, } : { duration: 0 }}
+            transition={
+              shouldAnimate
+                ? { duration: 0.6, delay: 0.08 * index }
+                : { duration: 0 }
+            }
             whileHover={{ scale: 1.01, transition: { duration: 0.2 } }}
-            // transition={{
-            //   // Для initial → animate
-            //   duration: 0.6,
-            //   // ease: [0.25, 0.46, 0.45, 0.94],
-            //   delay: 0.08 * index,
-            // }}
             layout="position"
             layoutId={image.id}
           >
@@ -65,7 +63,6 @@ function PhotoComponent({
             <img
               src={image.url}
               alt="image"
-              // loading="lazy"
               className="w-full aspect-square object-cover "
               onClick={onOpenChange}
             />

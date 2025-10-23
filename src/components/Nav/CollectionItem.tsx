@@ -7,7 +7,6 @@ import {
   updateDoc,
   writeBatch,
 } from 'firebase/firestore'
-import { GiPin } from 'react-icons/gi'
 import { useState } from 'react'
 import { TbEdit, TbPinFilled, TbPinnedOff } from 'react-icons/tb'
 import { RiDeleteBin6Line } from 'react-icons/ri'
@@ -17,10 +16,12 @@ import {
   ContextMenuContent,
   ContextMenuItem,
   ContextMenuTrigger,
-} from './ui/context-menu'
-import { RenameFormModal } from './RenameFormModal'
-import { auth, db } from '@/config/firebase'
-import { authStore } from '@/lib/userStore'
+} from '../ui/context-menu'
+import { RenameFormModal } from '../Modals/RenameFormModal'
+import { Badge } from './Badge'
+import { db } from '@/config/firebase'
+import { useGalleryStore } from '@/lib/stores/galleryStore'
+import { authStore } from '@/lib/stores/userStore'
 
 type Props = {
   isSelected: boolean
@@ -28,7 +29,6 @@ type Props = {
   name: string
   isPinned: boolean
   id: string
-  index: number
 }
 export function CollectionItem({
   isSelected,
@@ -36,11 +36,14 @@ export function CollectionItem({
   name,
   isPinned,
   id: collectionId,
-  index,
 }: Props) {
   const [pinned, setPinned] = useState(isPinned)
   const [isOpen, setIsOpen] = useState(false)
-  const { updateCollection, deleteCollection } = authStore((state) => state)
+
+  const updateCollection = useGalleryStore((state) => state.updateCollection)
+  const deleteCollection = useGalleryStore((state) => state.deleteCollection)
+  
+  const user = authStore((state) => state.user)
 
   function handleOpenChange() {
     setTimeout(() => {
@@ -48,7 +51,7 @@ export function CollectionItem({
     }, 100)
   }
   async function deleteCollectionWithPhotos() {
-    const userId = auth.currentUser?.uid
+    const userId = user?.uid
     if (!userId) return
     const photosRef = collection(
       db,
@@ -60,9 +63,7 @@ export function CollectionItem({
     )
 
     const photosSnapshot = await getDocs(photosRef)
-    console.log(`📦 Знайдено ${photosSnapshot.size} фото`)
 
-    // ✅ Видаляємо по 500 за раз
     const batches = []
     let batch = writeBatch(db)
     let operationCount = 0
@@ -71,7 +72,6 @@ export function CollectionItem({
       batch.delete(photoDoc.ref)
       operationCount++
 
-      // Кожні 500 операцій створюємо новий batch
       if (operationCount === 500) {
         batches.push(batch.commit())
         batch = writeBatch(db)
@@ -79,24 +79,19 @@ export function CollectionItem({
       }
     })
 
-    // Commit останній batch
     if (operationCount > 0) {
       batches.push(batch.commit())
     }
 
-    // Виконуємо всі batches паралельно
     await Promise.all(batches)
-    console.log(`✅ Видалено ${photosSnapshot.size} фото`)
 
-    // Видаляємо документ колекції
     await deleteDoc(doc(db, 'users', userId, 'collections', collectionId))
-    console.log('✅ Колекцію видалено')
     deleteCollection(collectionId)
   }
 
   async function togglePin(collectionName: string) {
     if (collectionName !== 'All' && collectionName !== 'Favorites') {
-      const id = auth.currentUser?.uid
+      const id = user?.uid
       if (id) {
         const docRef = doc(db, 'users', id, 'collections', collectionId)
         const docSnap = await getDoc(docRef)
@@ -129,22 +124,14 @@ export function CollectionItem({
       <motion.div
         initial={{ opacity: 0, y: 40 }}
         animate={{ opacity: 1, y: 0 }}
-        // transition={{
-        //   type: 'spring',
-        //   damping: 20,
-        //   stiffness: 300,
-        // }}
         layout
-        // layoutId={collectionId}
-        className={` relative rounded-full ${isSelected ? 'bg-blue-200' : 'bg-white'} px-4 py-1 text-black cursor-pointer`}
-        onClick={onClick}
       >
-        {name}
-        {pinned && (
-          <span className="absolute rounded-full bg-white border border-black flex items-center justify-center -top-2 -right-1 p-[2px]">
-            <GiPin />
-          </span>
-        )}
+        <Badge
+          isSelected={isSelected}
+          name={name}
+          onClick={onClick}
+          pinned={pinned}
+        />
       </motion.div>
     )
   }
@@ -152,36 +139,16 @@ export function CollectionItem({
     <motion.div
       initial={{ opacity: 0, y: 40 }}
       animate={{ opacity: 1, y: 0 }}
-      // transition={{
-      //   type: 'spring',
-      //   damping: 20,
-      //   stiffness: 300,
-      //   delay: 0.1 * index,
-      // }}
       layout
-      onLayoutAnimationStart={() => console.log('🎬 START:', name)}
-      onLayoutAnimationComplete={() => console.log('✅ DONE:', name)}
     >
       <ContextMenu>
         <ContextMenuTrigger>
-          <div
-            className={` relative rounded-full ${isSelected ? 'bg-blue-200' : 'bg-white'} px-4 py-1 text-black cursor-pointer`}
+          <Badge
+            isSelected={isSelected}
+            name={name}
             onClick={onClick}
-            // initial={{ opacity: 0, y: 40 }}
-            // animate={{ opacity: 1, y: 0 }}
-            // transition={{
-            //   duration: 0.5,
-            //   ease: 'easeInOut',
-            //   delay: 0.1 * index,
-            // }}
-          >
-            {name}
-            {pinned && (
-              <span className="absolute rounded-full bg-white border border-black flex items-center justify-center -top-2 -right-1 p-[2px] cursor-pointer">
-                <GiPin />
-              </span>
-            )}
-          </div>
+            pinned={pinned}
+          />
         </ContextMenuTrigger>
         <ContextMenuContent>
           <ContextMenuItem

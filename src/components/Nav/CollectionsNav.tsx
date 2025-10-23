@@ -1,14 +1,12 @@
-import { doc, getDoc, serverTimestamp, setDoc } from 'firebase/firestore'
+import { doc, serverTimestamp, setDoc } from 'firebase/firestore'
 import { useState } from 'react'
 import { AnimatePresence, LayoutGroup, motion } from 'motion/react'
-// import { getRouteApi, useNavigate } from '@tanstack/react-router'
 import { CollectionItem } from './CollectionItem'
 import type { FormEvent } from 'react'
-import type { PickedCollection } from '@/types'
-import { auth, db } from '@/config/firebase'
-import { authStore } from '@/lib/userStore'
-
-// const routeApi = getRouteApi('/home/')
+import type { PickedCollection } from '@/types/types'
+import { db } from '@/config/firebase'
+import { useGalleryStore } from '@/lib/stores/galleryStore'
+import { authStore } from '@/lib/stores/userStore'
 
 function CollectionsNav() {
   const {
@@ -16,26 +14,29 @@ function CollectionsNav() {
     collections,
     pickedCollection,
     chooseCollection: setPickedCollection,
-  } = authStore()
+  } = useGalleryStore()
 
   const [isAddBtnClicked, setIsAddBtnClicked] = useState(false)
   const [showAll, setShowAll] = useState(false)
   const [collectionName, setCollectionName] = useState('')
   const [warning, setWarning] = useState('')
-  // const navigate = useNavigate({ from: '/home/' })
-  // const search = routeApi.useSearch()
+  const user = authStore((state) => state.user)
+
   const visibleCollections = showAll ? collections : collections.slice(0, 10)
   const handleAddCollection = async (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
+
+    if (!collectionName.trim()) return
     try {
-      if (!collectionName.trim()) return
-      const id = auth.currentUser?.uid
+      const id = user?.uid
       if (!id) throw new Error('Unathorized')
 
       const collectionRef = doc(db, 'users', id, 'collections', collectionName)
-      const docSnap = await getDoc(collectionRef)
-      if (!docSnap.exists()) {
-        await setDoc(doc(db, 'users', id, 'collections', collectionName), {
+      const collectionExists = collections.find(
+        (c) => c.name === collectionName,
+      )
+      if (!collectionExists) {
+        await setDoc(collectionRef, {
           name: collectionName,
           created_at: serverTimestamp(),
           updated_at: serverTimestamp(),
@@ -96,7 +97,7 @@ function CollectionsNav() {
             <AnimatePresence mode="popLayout">
               {visibleCollections.map((collection, index) => (
                 <CollectionItem
-                  key={collection.id} // ✅ Унікальний key
+                  key={collection.id}
                   id={collection.id}
                   isSelected={pickedCollection.name === collection.name}
                   name={collection.name}
@@ -105,15 +106,8 @@ function CollectionsNav() {
                       id: collection.id,
                       name: collection.name,
                     })
-                    // navigate({
-                    //   search: () => ({
-                    //     sort: search.sort,
-                    //     collection: collection.name,
-                    //   }),
-                    // })
                   }}
                   isPinned={collection.pinned}
-                  index={index}
                 />
               ))}
             </AnimatePresence>

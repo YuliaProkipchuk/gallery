@@ -1,12 +1,9 @@
 import { collection, getDocs } from 'firebase/firestore'
-import type { Photo } from '@/types'
-import { auth, db } from '@/config/firebase'
+import type { Photo } from '@/types/types'
+import { db } from '@/config/firebase'
 
-export async function fetchFromCollection(collectionName: string) {
+export async function fetchFromCollection(collectionName: string, id: string) {
   try {
-    const id = auth.currentUser?.uid
-    if (!id) throw new Error('Unathorized')
-
     const collectionRef = collection(
       db,
       'users',

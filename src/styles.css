@@ -45,10 +45,7 @@ code {
   background-attachment: fixed;
   animation: animate-bg 300s infinite alternate;
 }
-/* .mask-hover:hover{
-  mask-image: linear-gradient(to bottom, #fff, #ffffff95);
-  
-} */
+
 .bg-transition{
   transition: background .5s ease;
 }
@@ -65,27 +62,13 @@ code {
   }
 }
 .form-gradient {
-  /* background: #c31432; 
-  background: -webkit-linear-gradient(
-    to left,
-    #240b36,
-    #c31432
-  );
-  background: linear-gradient(
-    to left,
-    #0e0414,
-    #03001a
-  );   */
   box-shadow: 0px 0px 45px rgba(255, 255, 255, 0.048);
 }
-/* .bg-img{
-  background: url('https://cdn.photoroom.com/v2/image-cache?path=gs://background-7ef44.appspot.com/backgrounds_v3/red/40_-_red.jpg');
-} */
+
 .spinner{
   border-radius: 50%;
   border: 3px solid rgb(255, 255, 255);
   border-top-color: rgb(31, 0, 39);
-  /* will-change: transform; */
 }
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
@@ -209,7 +192,6 @@ code {
   align-items: center;
 }
 
-/* HTML: <div class="loader"></div> */
 .loader {
   width:30px;
   aspect-ratio: 1;

@@ -1,11 +1,12 @@
 import { DialogTitle } from '@radix-ui/react-dialog'
 import { useState } from 'react'
 import { doc, updateDoc } from 'firebase/firestore'
-import { Dialog, DialogContent, DialogFooter, DialogHeader } from './ui/dialog'
-import LoadingSpinner from './LoadingSpinner'
-import type { PickedCollection } from '@/types'
-import { authStore } from '@/lib/userStore'
-import { auth, db } from '@/config/firebase'
+import { Dialog, DialogContent, DialogFooter, DialogHeader } from '../ui/dialog'
+import LoadingSpinner from '../Display/LoadingSpinner'
+import type { PickedCollection } from '@/types/types'
+import { db } from '@/config/firebase'
+import { useGalleryStore } from '@/lib/stores/galleryStore'
+import { authStore } from '@/lib/stores/userStore'
 
 type RenameModalProps = {
   isOpen: boolean
@@ -17,12 +18,15 @@ export function RenameFormModal({
   onClose,
   currentCollection,
 }: RenameModalProps) {
-  const { collections, updateCollection } = authStore((state) => state)
+  const collections = useGalleryStore((state) => state.collections)
+  const updateCollection = useGalleryStore((state) => state.updateCollection)
+
   const [isLoading, setIsLoading] = useState(false)
   const [errorMessage, setErrorMessage] = useState<null | string>(null)
+  const user = authStore((state) => state.user)
 
   async function renameCollection(newName: string) {
-    const userId = auth.currentUser?.uid
+    const userId = user?.uid
     if (!userId) return
 
     try {
@@ -85,12 +89,12 @@ export function RenameFormModal({
           </div>
           <DialogFooter>
             <button
-              type='button'
+              type="button"
               onClick={onClose}
               disabled={isLoading}
               className="p-1 px-3 rounded hover:cursor-pointer hover:bg-white hover:text-black transition-colors"
             >
-             Cancel
+              Cancel
             </button>
             <button
               type="submit"
@@ -99,7 +103,6 @@ export function RenameFormModal({
             >
               {!isLoading ? 'Save' : <LoadingSpinner size={20} />}
             </button>
-            
           </DialogFooter>
         </form>
       </DialogContent>

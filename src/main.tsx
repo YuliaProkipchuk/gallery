@@ -1,4 +1,4 @@
-import { StrictMode, useEffect, useRef } from 'react'
+import { StrictMode, useEffect } from 'react'
 import ReactDOM from 'react-dom/client'
 import {
   Outlet,
@@ -18,7 +18,7 @@ import reportWebVitals from './reportWebVitals.ts'
 
 import App from './App.tsx'
 import { auth } from './config/firebase.ts'
-import { authStore } from './lib/userStore.ts'
+import { authStore } from './lib/stores/userStore.ts'
 import Home from './pages/home.tsx'
 import Layout from './layout.tsx'
 import { loadInitialData } from './utils/loadInitialData.ts'
@@ -34,7 +34,7 @@ type SearchParams = {
   sort: string
   collection?: string
 }
-const defaultValues = {
+const defaultValues: SearchParams = {
   sort: '',
   collection: 'All',
 }

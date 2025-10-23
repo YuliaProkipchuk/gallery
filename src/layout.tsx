@@ -1,17 +1,21 @@
 import { Outlet, useNavigate } from '@tanstack/react-router'
 import { Toaster } from 'sonner'
-import { authStore } from './lib/userStore'
+import { authStore } from './lib/stores/userStore'
 import { auth } from './config/firebase'
-import NewPhotoForm from './components/NewPhotoForm'
+import NewPhotoForm from './components/Modals/NewPhotoForm'
+import { useGalleryStore } from './lib/stores/galleryStore'
 
 function Layout() {
   const logout = authStore((state) => state.logout)
+  const { chooseCollection, setCollections } = useGalleryStore()
   const navigate = useNavigate()
 
   const handleLogout = async () => {
     try {
       logout()
       await auth.signOut()
+      setCollections([])
+      chooseCollection({ id: 'All', name: 'All' })
       navigate({ to: '/' })
     } catch (error) {
       console.log(error)
@@ -19,7 +23,6 @@ function Layout() {
   }
   return (
     <>
-      {/* <div className="w-full min-h-screen flex flex-col justify-between text-white px-4"> */}
       <header className="h-20 flex justify-between items-center py-2">
         <div>
           <img
@@ -43,14 +46,12 @@ function Layout() {
         </nav>
       </header>
       <main className="flex-grow">
-        <Toaster/>
+        <Toaster />
         <Outlet />
       </main>
       <footer className="box-border h-10 text-center">
-        {' '}
         <span>GALLERY 2025</span>
       </footer>
-      {/* </div> */}
     </>
   )
 }
