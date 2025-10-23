@@ -1,13 +1,13 @@
-import React, {  useRef, useState } from 'react'
+import React, { useRef, useState } from 'react'
 import {
   Dialog,
   DialogContent,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
-} from './ui/dialog'
+} from '../ui/dialog'
 import PhotoInputDialog from './PhotoInputDialog'
-import type {KeyboardEvent} from 'react';
+import type { KeyboardEvent } from 'react'
 
 function NewPhotoForm({ children }: { children: React.ReactNode }) {
   const [openLinkInput, setOpenLinkInput] = useState(false)
@@ -21,14 +21,13 @@ function NewPhotoForm({ children }: { children: React.ReactNode }) {
   function photoPreview() {
     if (fileRef.current?.value) {
       const file = fileRef.current.files![0]
-      
 
       setPhoto(file)
       setIsInnerOpen(true)
     }
   }
   function shareLink(e: KeyboardEvent<HTMLInputElement>) {
-    const url = linkRef.current?.value;
+    const url = linkRef.current?.value
     if (e.key === 'Enter' && url?.trim()) {
       e.preventDefault()
       setPhoto(url)
@@ -79,8 +78,7 @@ function NewPhotoForm({ children }: { children: React.ReactNode }) {
               className="w-full focus:outline-0 border-b "
               placeholder="https://photo/photo.jpg"
               onBlur={() => setOpenLinkInput(false)}
-              onKeyDown={(e)=>shareLink(e)}
-
+              onKeyDown={(e) => shareLink(e)}
             />
           )}
         </div>

@@ -1,5 +1,5 @@
 import { deleteDoc, doc, writeBatch } from 'firebase/firestore'
-import { auth, db } from '@/config/firebase'
+import { db } from '@/config/firebase'
 
 export async function deleteCompletely(
   photoId: string,
@@ -22,11 +22,8 @@ export async function deleteCompletely(
 
   try {
     await batch.commit()
-    console.log('✅ Всі видалення успішні')
     return { success: true }
   } catch (error) {
-    console.error('❌ Batch видалення не вдалося:', error)
-    // ЖОДНЕ видалення не відбулося
     return { success: false, error }
   }
 }
@@ -34,22 +31,19 @@ export async function deletePhotoFromCollection(
   collectionName: string,
   photoId: string,
   collections: Array<string>,
-
-  // close
+  id: string,
 ) {
-  const id = auth.currentUser?.uid
   if (collectionName !== 'All') {
     try {
-      // remove from favorites
       await deleteDoc(
-        doc(db, 'users', id!, 'collections', collectionName, 'photos', photoId),
+        doc(db, 'users', id, 'collections', collectionName, 'photos', photoId),
       )
       return { success: true }
     } catch (error) {
       console.log(error)
-      return { success: false }
+      return { success: false, error }
     }
   } else {
-    await deleteCompletely(photoId, id!, collections)
+    await deleteCompletely(photoId, id, collections)
   }
 }

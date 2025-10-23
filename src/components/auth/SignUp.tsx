@@ -1,11 +1,13 @@
 import { useNavigate } from '@tanstack/react-router'
 import { useActionState, useState } from 'react'
 import { createUserWithEmailAndPassword, getAuth } from 'firebase/auth'
-import { doc, serverTimestamp, setDoc, writeBatch } from 'firebase/firestore'
+import { doc, serverTimestamp, writeBatch } from 'firebase/firestore'
 import { Label } from '../ui/label'
 import { Input } from '../ui/input'
+import type { SignUpErrors } from '@/types/types'
 import { app, db } from '@/config/firebase'
-import { authStore } from '@/lib/userStore'
+import { authStore } from '@/lib/stores/userStore'
+import { validateSignUpData } from '@/utils/validation'
 
 type FormProps = {
   isRegistered: boolean
@@ -35,22 +37,13 @@ function SignUp({ isRegistered, onRegisterChange }: FormProps) {
     onRegisterChange()
     setAuthData({ email: '', password: '', username: '' })
   }
+
   async function handleSignUp() {
-    const errors: {
-      username?: string
-      email?: string
-      password?: string
-      gen?: string
-    } = {}
+    const signUpErrors: SignUpErrors = {}
     const { email, password, username } = authData
-    if (!email.trim() || !email.includes('@')) {
-      errors.email = 'Email must contain @.'
-    }
-    if (!password.trim() || password.length < 6) {
-      errors.password = 'Password must be at least 6 characters long.'
-    }
-    if (!username.trim() || username.length < 4) {
-      errors.username = 'Username must be at least 4 characters long.'
+    validateSignUpData(email, password, username, signUpErrors);
+     if (Object.keys(signUpErrors).length) {
+      return signUpErrors;
     }
     try {
       const userCredential = await createUserWithEmailAndPassword(
@@ -95,15 +88,20 @@ function SignUp({ isRegistered, onRegisterChange }: FormProps) {
     } catch (error) {
       if (error instanceof Error) {
         const errorMessage = error.message
-        errors.gen = errorMessage
+        signUpErrors.gen = errorMessage
       }
     }
 
-    if (!Object.keys(errors).length) {
-      navigate({ to: '/home' })
+    if (!Object.keys(signUpErrors).length) {
+      navigate({
+        to: '/home',
+        search: () => ({
+          sort: '',
+        }),
+      })
     }
-    console.log(errors)
-    return errors
+    console.log(signUpErrors)
+    return signUpErrors
   }
   return (
     <form

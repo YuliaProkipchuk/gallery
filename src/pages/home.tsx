@@ -1,15 +1,12 @@
 import { useEffect } from 'react'
-import {
-  useLoaderData,
-} from '@tanstack/react-router'
-import type { InitialLoadData } from '@/types'
-import { authStore } from '@/lib/userStore'
-import CollectionsNav from '@/components/CollectionsNav'
-import PhotosRender from '@/components/PhotosRender'
+import { useLoaderData } from '@tanstack/react-router'
+import type { InitialLoadData } from '@/types/types'
+import CollectionsNav from '@/components/Nav/CollectionsNav'
+import PhotosRender from '@/components/PhotosRender/PhotosRender'
+import { useGalleryStore } from '@/lib/stores/galleryStore'
 
 function Home() {
-  const setCollections = authStore((state) => state.setCollections)
-  const pickedCollection = authStore((state) => state.pickedCollection)
+  const { setCollections, pickedCollection } = useGalleryStore((state) => state)
 
   const data: InitialLoadData = useLoaderData({
     from: '/home/',
@@ -25,7 +22,7 @@ function Home() {
       <title>Gallery | Home</title>
       <CollectionsNav />
       <section className="w-full flex flex-col items-center justify-center">
-        <PhotosRender key={pickedCollection.id}/>
+        <PhotosRender key={pickedCollection.id} />
       </section>
     </>
   )

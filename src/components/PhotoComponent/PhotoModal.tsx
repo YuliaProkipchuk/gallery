@@ -1,14 +1,11 @@
 import { MdArrowBackIosNew, MdArrowForwardIos } from 'react-icons/md'
 import { FaHeart, FaRegHeart } from 'react-icons/fa'
-import { useEffect, useState } from 'react'
-import { deleteDoc, doc } from 'firebase/firestore'
-import DeleteButton from './DeleteButton'
-import type { Photo } from '@/types'
+import { useEffect } from 'react'
+import DeleteButton from '../Buttons/DeleteButton'
+import type { Photo } from '@/types/types'
 import { Dialog, DialogContent } from '@/components/ui/dialog'
-import { useFavorite } from '@/utils/toggleFavorite'
-import { auth, db } from '@/config/firebase'
-import { authStore } from '@/lib/userStore'
-import { useGalleryStore } from '@/lib/galleryStore'
+import { useFavorite } from '@/hooks/useFavorite'
+import { useGalleryStore } from '@/lib/stores/galleryStore'
 
 type PhotoModalProps = {
   open: boolean
@@ -16,7 +13,6 @@ type PhotoModalProps = {
   images: Array<Photo>
   currentIndex: number
   setCurrentIndex: React.Dispatch<React.SetStateAction<number>>
-  // setIsFavoriteBtnToggled:()=>void
 }
 export default function PhotoViewerModal({
   open,
@@ -28,11 +24,9 @@ export default function PhotoViewerModal({
   const { isFavorite, toggleFavorites, setIsFavoriteBtnToggled } = useFavorite(
     images[currentIndex],
   )
-  console.log(images[currentIndex], isFavorite)
-  console.log(open)
-  const { pickedCollection } = authStore()
-  const {isLoading} = useGalleryStore((state) => state)
-
+  const isLoading = useGalleryStore((state) => state.isLoading)
+  const pickedCollection = useGalleryStore((state) => state.pickedCollection)
+  
   const handlePrev = () => {
     setCurrentIndex((prev) => (prev > 0 ? prev - 1 : images.length - 1))
   }
@@ -47,13 +41,18 @@ export default function PhotoViewerModal({
       handlePrev()
     }
   }
-  //  useEffect(() => {
-  //   if (!open) {
-  //     // Очищаємо будь-які overlay елементи
-  //     document.body.style.overflow = 'auto';
-  //     document.body.style.pointerEvents = 'auto';
-  //   }
-  // }, [open]);
+  useEffect(() => {
+    if (!open) {
+      const timer = setTimeout(() => {
+        document.body.style.pointerEvents = ''
+        document.body.style.overflow = ''
+        document.body.style.position = ''
+        document.body.removeAttribute('data-scroll-locked')
+      }, 100)
+
+      return () => clearTimeout(timer)
+    }
+  }, [open])
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
@@ -66,7 +65,6 @@ export default function PhotoViewerModal({
           className="relative flex items-center justify-center w-full h-full"
           onKeyDown={handleKeyPress}
         >
-          {/* Left Arrow */}
           <button
             onClick={handlePrev}
             className="
@@ -78,24 +76,21 @@ export default function PhotoViewerModal({
             <MdArrowBackIosNew />
           </button>
 
-          {/* Image Container */}
           <div
             className="
               flex flex-col items-center justify-center px-5
               lg:w-screen  h-[80vh] mx-auto gap-2
             "
           >
-          {!isLoading &&  <img
-              src={images[currentIndex].url}
-              alt={`Photo ${currentIndex + 1}`}
-              className="mx-auto w-fit lg:h-full rounded-lg"
-              // style={{ maxHeight: "calc(80vh - 60px)" }}
-            />}
-            {isLoading && <p>loading...</p>}
-            {/* Bottom Buttons */}
+            {!isLoading && (
+              <img
+                src={images[currentIndex].url}
+                alt={`Photo ${currentIndex + 1}`}
+                className="mx-auto w-fit lg:h-full rounded-lg"
+              />
+            )}
             <div className=" bottom-4 left-0 right-0 flex justify-center gap-4">
               <button
-                // onClick={onFirstButtonClick}
                 className="px-6 py-2 text-white text-center text-2xl cursor-pointer"
                 onClick={() => {
                   toggleFavorites(images[currentIndex])
@@ -112,7 +107,6 @@ export default function PhotoViewerModal({
             </div>
           </div>
 
-          {/* Right Arrow */}
           <button
             onClick={handleNext}
             className="

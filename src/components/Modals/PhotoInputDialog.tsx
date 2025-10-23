@@ -7,11 +7,12 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from './ui/dialog'
-import LoadingSpinner from './LoadingSpinner'
-import type { Photo } from '@/types'
+} from '../ui/dialog'
+import LoadingSpinner from '../Display/LoadingSpinner'
+import type { Photo } from '@/types/types'
 import { auth, db } from '@/config/firebase'
-import { authStore } from '@/lib/userStore'
+import { useGalleryStore } from '@/lib/stores/galleryStore'
+import { authStore } from '@/lib/stores/userStore'
 
 function PhotoInputDialog({
   isOpened,
@@ -24,12 +25,16 @@ function PhotoInputDialog({
 }) {
   const url =
     typeof photo === 'string' ? photo : window.URL.createObjectURL(photo)
-  const { pickedCollection, collections, setCollections } = authStore()
+  const collections = useGalleryStore((state) => state.collections)
+  const pickedCollection = useGalleryStore((state) => state.pickedCollection)
+  const setCollections = useGalleryStore((state) => state.setCollections)
+
   const [isPending, setIsPending] = useState(false)
+  const user = authStore((state) => state.user)
 
   async function addToDB(photoToAdd: Photo) {
     try {
-      const id = auth.currentUser?.uid
+      const id = user?.uid
       if (!id) throw new Error('Unathorized')
 
       await setDoc(
@@ -52,9 +57,12 @@ function PhotoInputDialog({
           ),
           photoToAdd,
         )
-        await updateDoc(doc(db, 'users', id, 'collections', pickedCollection.id), {
-          updated_at: serverTimestamp(),
-        })
+        await updateDoc(
+          doc(db, 'users', id, 'collections', pickedCollection.id),
+          {
+            updated_at: serverTimestamp(),
+          },
+        )
         let updatedCollections = structuredClone(collections)
         updatedCollections = updatedCollections.map((item) => {
           if (item.name === pickedCollection.name) {

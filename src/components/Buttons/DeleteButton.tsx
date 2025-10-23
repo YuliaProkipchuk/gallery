@@ -5,14 +5,13 @@ import {
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuTrigger,
-} from './ui/dropdown-menu'
+} from '../ui/dropdown-menu'
 import {
   deleteCompletely,
   deletePhotoFromCollection,
 } from '@/utils/deletePhoto'
-import { authStore } from '@/lib/userStore'
-import { auth } from '@/config/firebase'
-// import { toast } from 'sonner'
+import { useGalleryStore } from '@/lib/stores/galleryStore'
+import { authStore } from '@/lib/stores/userStore'
 
 function DeleteButton({
   collectionName,
@@ -23,57 +22,47 @@ function DeleteButton({
   photoId: string
   onOpenChange: () => void
 }) {
-  const data = authStore((state) => state.collections)
+  const data = useGalleryStore((state) => state.collections)
+  const user = authStore((state) => state.user)
+
   const collections = data.map((c) => c.id)
 
   const handleDelete = async () => {
-     onOpenChange()
+    onOpenChange()
     const deletePromise = deletePhotoFromCollection(
       collectionName,
       photoId,
-      collections
-    );
+      collections,
+      user!.uid,
+    )
 
     toast.promise(deletePromise, {
-      loading: 'Видалення фото...',
-      success: 'Фото успішно видалено з колекції',
-      error: 'Не вдалося видалити фото',
-    });
+      loading: 'Deleting image',
+      success: 'The photo was deleted',
+      error: 'Something went wrong',
+    })
 
     try {
-      const result = await deletePromise;
-
-      // if (result?.success) {
-      //   // ✅ Затримка перед закриттям
-      //   await new Promise(resolve => setTimeout(resolve, 300));
-      //   onOpenChange();
-      // } 
+      await deletePromise
     } catch (error) {
-      console.error('Помилка видалення:', error);
+      console.error('Помилка видалення:', error)
     }
-    // toast.success('Event has been created')
   }
 
   const handleDeleteCompletely = async () => {
-    const id = auth.currentUser?.uid
+    const id = user?.uid
     onOpenChange()
     const deletePromise = deleteCompletely(photoId, id!, collections)
     toast.promise(deletePromise, {
-      loading: 'Видалення фото...',
-      success: 'Фото успішно видалено з колекції',
-      error: 'Не вдалося видалити фото',
-    });
+      loading: 'Deleting image',
+      success: 'The photo was deleted',
+      error: 'Something went wrong',
+    })
 
     try {
-      const result = await deletePromise;
-
-      // if (result?.success) {
-      //   // ✅ Затримка перед закриттям
-      //   await new Promise(resolve => setTimeout(resolve, 300));
-      //   onOpenChange();
-      // } 
+      await deletePromise
     } catch (error) {
-      console.error('Помилка видалення:', error);
+      console.error('Помилка видалення:', error)
     }
   }
   return (

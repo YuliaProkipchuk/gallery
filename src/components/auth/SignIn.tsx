@@ -4,7 +4,8 @@ import { getAuth, signInWithEmailAndPassword } from 'firebase/auth'
 import { Label } from '../ui/label'
 import { Input } from '../ui/input'
 import { app } from '@/config/firebase'
-import { authStore } from '@/lib/userStore'
+import { authStore } from '@/lib/stores/userStore'
+import { validateLogInData } from '@/utils/validation'
 
 type FormProps = {
   isRegistered: boolean
@@ -12,9 +13,9 @@ type FormProps = {
 }
 function SignIn({ isRegistered, onRegisterChange }: FormProps) {
   const navigate = useNavigate()
-    const setUser = authStore((state) => state.setUser)
+  const setUser = authStore((state) => state.setUser)
   const auth = getAuth(app)
-  
+
   const [errors, formAction, isPending] = useActionState(handleSignIn, {})
   const [authData, setAuthData] = useState({
     email: '',
@@ -33,36 +34,32 @@ function SignIn({ isRegistered, onRegisterChange }: FormProps) {
     setAuthData({ email: '', password: '' })
   }
   async function handleSignIn() {
-    const errors: { email?: string; password?: string; gen?: string } = {}
+    const signInErrors: { email?: string; password?: string; gen?: string } = {}
     const { email, password } = authData
-
-    if (!email.trim() || !email.includes('@')) {
-      errors.email = 'Invalid email or password.'
-    }
-    if (!password.trim() || password.length < 4) {
-      errors.password = 'Invalid email or password.'
+    if (!validateLogInData(email, password)) {
+      signInErrors.gen = 'Invalid email or password.'
+      return signInErrors
     }
     try {
-      const userCredential = await signInWithEmailAndPassword(
-        auth,
-        email,
-        password,
-      )
-      const user = userCredential.user
-    //   setUser(user)
-      console.log('signed in successfully ', user)
+      const res = await signInWithEmailAndPassword(auth, email, password)
+      const user = res.user
+      setUser(user)
     } catch (error) {
       if (error instanceof Error) {
         const errorMessage = error.message
-        errors.gen = errorMessage
+        signInErrors.gen = errorMessage
       }
     }
-    if (!Object.keys(errors).length) {
-      navigate({ to: '/home' })
+    if (!Object.keys(signInErrors).length) {
+      navigate({
+        to: '/home',
+        search: () => ({
+          sort: '',
+        }),
+      })
     }
-    return errors
+    return signInErrors
   }
-  //   console.log(errors)
   return (
     <form
       action={formAction}
@@ -82,9 +79,6 @@ function SignIn({ isRegistered, onRegisterChange }: FormProps) {
           onChange={handleChange}
           required
         />
-        {errors.email && (
-          <p className="text-sm text-left text-red-300">{errors.email}</p>
-        )}
       </div>
       <div>
         <Label htmlFor="email" className={`mt-2`}>
@@ -98,10 +92,10 @@ function SignIn({ isRegistered, onRegisterChange }: FormProps) {
           onChange={handleChange}
           required
         />
-        {errors.password && (
-          <p className="text-sm text-left text-red-300">{errors.password}</p>
-        )}
       </div>
+      {errors.gen && (
+        <p className="text-sm text-left text-red-300">{errors.gen}</p>
+      )}
       <p
         onClick={switchToRegister}
         className="text-sm text-zinc-400 cursor-pointer hover:text-white"

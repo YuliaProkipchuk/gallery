@@ -1,8 +1,8 @@
-import { deleteDoc, doc, getDoc, setDoc } from 'firebase/firestore'
-import { useEffect, useState } from 'react'
-import type { Photo } from '@/types'
+import { deleteDoc, doc, setDoc } from 'firebase/firestore'
+import { useState } from 'react'
+import type { Photo } from '@/types/types'
 import { auth, db } from '@/config/firebase'
-import { useGalleryStore } from '@/lib/galleryStore'
+import { useGalleryStore } from '@/lib/stores/galleryStore'
 
 export function useFavorite(image: Photo | null) {
   const [isFavoriteBtnToggled, setIsFavoriteBtnToggled] = useState(false)
@@ -15,13 +15,10 @@ export function useFavorite(image: Photo | null) {
       const id = auth.currentUser?.uid
       if (!id) throw new Error('Unathorized')
       if (isFavorite) {
-        // remove from favorites
         await deleteDoc(
           doc(db, 'users', id, 'collections', 'Favorites', 'photos', img.id),
         )
       } else {
-        // add to favorites
-
         await setDoc(
           doc(db, 'users', id, 'collections', 'Favorites', 'photos', img.id),
           img,
@@ -29,15 +26,10 @@ export function useFavorite(image: Photo | null) {
       }
     } catch (error) {}
   }
-  // function handleClick() {
-  //   setIsFavoriteBtnToggled((prev) => !prev)
-  //   // setIsFavorite((prev) => !prev)
-  // }
   return {
     isFavorite,
     isFavoriteBtnToggled,
     setIsFavoriteBtnToggled,
     toggleFavorites,
-    // handleClick,
   }
 }
